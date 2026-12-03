@@ -7,20 +7,21 @@
 <meta name="description" content="El área de estudio del Informe 2026 de Data Encuentro sobre la imagen satelital: la zona de estacionamiento medido, el puerto y quince hitos de referencia.">
 <meta name="page-type" content="service">
 <meta name="site-kind" content="other">
-<meta name="theme-color" content="#e6dbc7">
+<meta name="theme-color" content="#fdf9e8">
 <meta property="og:title" content="El centro de Santa Fe, en el mapa">
 <meta property="og:description" content="La zona de estacionamiento medido y el puerto, sobre la imagen satelital.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23062b8a'/%3E%3Ctext x='12' y='17.5' text-anchor='middle' font-family='Georgia,serif' font-size='16' font-weight='600' fill='%23e6dbc7'%3EE%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23b41c20'/%3E%3Ctext x='12' y='17.5' text-anchor='middle' font-family='Georgia,serif' font-size='16' font-weight='600' fill='%23e6dbc7'%3EE%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&family=Hanken+Grotesk:wght@400..600&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <style>
-/* tasteskill 2.5 · same deal as index.html: cobalt-on-sand, Newsreader / Hanken Grotesk, split on the 5 | 7 line */
+/* tasteskill 2.5 · same system as index.html: Encuentro Santa Fe palette, Newsreader / Hanken Grotesk, split on the 5 | 7 line */
 :root{
-  --bg:#e6dbc7; --surface:#ddd0b9; --ink:#062b8a; --muted:#3253a4; --mid:#7683a9; --hair:rgba(6,43,138,.14);
+  --bg:#fdf9e8; --surface:#f9f0c8; --ink:#141006; --muted:#4a463c; --mid:#76aea3; --hair:rgba(20,16,6,.16);
+  --accent:#b41c20; --accent-2:#95171a; --data:#007781; --hot:#f18819;
   --font-display:"Newsreader",Georgia,serif; --font-text:"Hanken Grotesk",system-ui,sans-serif;
   --nav:72px; --padt:120px; --padb:72px; --gut:80px; --r-lg:20px; --r-sm:8px;
 }
@@ -45,15 +46,15 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:14px}
 .link:hover{background-size:0 1px;background-position:100% 100%}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 24px;border-radius:var(--r-sm);font:500 16px/1 var(--font-text);text-decoration:none;cursor:pointer;border:1px solid var(--ink);transition:transform .15s ease,background-color .15s ease}
-.btn--primary{background:var(--ink);color:var(--bg)}
-.btn--primary:hover{background:#0a3bb5;border-color:#0a3bb5}
+.btn--primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn--primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
 .btn:hover{transform:translateY(-1px)}
 .btn:active{transform:translateY(1px) scale(.985)}
 
 .nav{position:fixed;inset:0 0 auto 0;height:var(--nav);background:var(--bg);border-bottom:1px solid var(--hair);z-index:1100}
 .nav .wrap{height:100%;display:flex;align-items:center;gap:32px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-family:var(--font-display);font-size:20px;letter-spacing:-.01em;white-space:nowrap}
-.mark{width:28px;height:28px;border-radius:7px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:600 18px/1 var(--font-display)}
+.mark{width:28px;height:28px;border-radius:7px;background:var(--accent);color:#fff;display:grid;place-items:center;font:600 18px/1 var(--font-display)}
 .nav__links{display:flex;gap:28px;margin-left:auto}
 .nav__links a{font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap;padding:8px 0;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .25s ease}
 .nav__links a:hover{background-size:100% 1px}
@@ -132,9 +133,9 @@ footer :focus-visible{outline-color:var(--bg)}
 .leaflet-bar{border:1px solid var(--ink)!important;border-radius:var(--r-sm)!important;box-shadow:none!important;overflow:hidden}
 .leaflet-bar a,.leaflet-bar a:hover{background:var(--bg);color:var(--ink);border-bottom-color:var(--hair);width:36px;height:36px;line-height:36px}
 .leaflet-bar a:hover{background:var(--surface)}
-.leaflet-control-attribution{background:rgba(230,219,199,.85)!important;color:var(--ink);font-size:13px}
+.leaflet-control-attribution{background:rgba(253,249,232,.9)!important;color:var(--ink);font-size:13px}
 .leaflet-control-attribution a{color:var(--ink)}
-.leaflet-control-scale-line{background:rgba(230,219,199,.85);border-color:var(--ink);color:var(--ink);font-size:13px;text-shadow:none}
+.leaflet-control-scale-line{background:rgba(253,249,232,.9);border-color:var(--ink);color:var(--ink);font-size:13px;text-shadow:none}
 </style>
 </head>
 <body>
@@ -161,8 +162,8 @@ footer :focus-visible{outline-color:var(--bg)}
           <button id="b-calles" type="button" aria-pressed="false">Calles</button>
         </div>
         <ul class="leg" aria-label="Referencias del mapa">
-          <li><span class="sw" style="border:2.5px solid var(--ink);background:rgba(6,43,138,.12)"></span>Zona de estacionamiento medido (SEOM)</li>
-          <li><span class="sw" style="border:2px dashed var(--ink)"></span>Zona puerto, diques 1 y 2 (aproximada)</li>
+          <li><span class="sw" style="border:2.5px solid var(--data);background:rgba(0,119,129,.14)"></span>Zona de estacionamiento medido (SEOM)</li>
+          <li><span class="sw" style="border:2px dashed var(--data)"></span>Zona puerto, diques 1 y 2 (aproximada)</li>
           <li><span class="pt"></span>Hito de referencia: tocalo para ver su radio de 200 m</li>
         </ul>
         <p class="small">El borde del SEOM sigue las calles límite que nombra el informe: Cándido Pujato y Castellanos, Alem y 27 de Febrero, Entre Ríos y Freyre.</p>
@@ -209,7 +210,7 @@ footer :focus-visible{outline-color:var(--bg)}
 <script>
 (function(){
 const $=id=>document.getElementById(id);
-const SAND='#e6dbc7', COBALT='#062b8a';
+const SAND='#f9f0c8', COBALT='#007781', TINTA='#141006', NARANJA='#f18819'; // crema y verde azulado de Encuentro
 const map=L.map('map',{zoomControl:true,scrollWheelZoom:false}).setView([-31.6475,-60.7075],15);
 map.on('click',()=>map.scrollWheelZoom.enable());
 const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imágenes © Esri, Maxar, Earthstar Geographics'});
@@ -259,9 +260,9 @@ const HITOS=[
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function verRadio(lat,lon){ if(radio) map.removeLayer(radio); const c=satOn?SAND:COBALT;
   radio=L.circle([lat,lon],{radius:200,color:c,weight:1.5,fillColor:c,fillOpacity:.18,interactive:false}).addTo(map); }
-// Hitos: arena con borde cobalto. Puntos cargados: cobalto con borde arena.
+// Hitos: crema con borde oscuro. Puntos cargados: naranja con borde oscuro.
 function punto(nombre,tipo,lat,lon,grupo,nota,cargado){
-  const m=L.circleMarker([lat,lon],{radius:7,color:cargado?SAND:COBALT,weight:2.5,fillColor:cargado?COBALT:SAND,fillOpacity:1}).addTo(grupo);
+  const m=L.circleMarker([lat,lon],{radius:7,color:TINTA,weight:2.5,fillColor:cargado?NARANJA:SAND,fillOpacity:1}).addTo(grupo);
   m.bindPopup(`<div class="pop"><b>${esc(nombre)}</b><span>${esc(tipo||'Sin tipo')}</span><span>${nota}</span></div>`);
   m.on('click',()=>verRadio(lat,lon));
   return m;
