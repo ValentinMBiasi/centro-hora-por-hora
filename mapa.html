@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El centro, hora por hora · Mapa</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#f3f5f7;--surface:#fcfcfb;--ink:#14202b;--ink2:#465564;--line:#dde2e7;--sign:#1c5cab;--curb:#eda100;
+  --display:"Archivo","Arial Narrow",system-ui,sans-serif;--body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--body);color:var(--ink);background:var(--bg);display:grid;grid-template-columns:340px 1fr;font-size:16px;line-height:1.45}
+aside{background:var(--surface);border-right:1px solid var(--line);padding:20px 18px;overflow:auto;display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:2rem;line-height:1;margin:0}
+h2{font-family:var(--display);font-weight:700;font-size:1rem;margin:0 0 6px}
+p{margin:0}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+.flag{border-left:4px solid var(--curb);padding:8px 12px;background:var(--bg);font-size:.9rem;color:var(--ink2)}
+.flag strong{color:var(--ink)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat b{display:block;font-family:var(--display);font-size:1.35rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.85rem;color:var(--ink2)}
+.leg{display:flex;flex-direction:column;gap:6px;font-size:.9rem}
+.leg div{display:flex;gap:8px;align-items:center}
+.sw{flex:none;width:22px;height:14px;border-radius:2px}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;margin:0 5px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.seg{display:inline-flex;border:1px solid #b9c2cb;border-radius:999px;padding:2px;align-self:flex-start}
+.seg button{font:inherit;font-size:.92rem;font-weight:600;padding:6px 14px;border:0;border-radius:999px;background:none;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--sign);color:#fff}
+button:focus-visible{outline:2px solid var(--curb);outline-offset:2px}
+.drop{border:1.5px dashed #b9c2cb;border-radius:6px;padding:12px;font-size:.88rem;color:var(--ink2)}
+.drop.over{border-color:var(--sign);background:#e4ebf3}
+#status{font-size:.85rem;color:var(--ink2);min-height:1.2em}
+a{color:var(--sign)}
+#map{height:100%;min-height:320px;background:#d9dee3}
+.leaflet-container{font-family:var(--body);font-size:14px}
+.leaflet-popup-content{margin:10px 14px}
+.pop b{font-family:var(--display);font-size:1rem}
+.pop span{display:block;color:var(--ink2);font-size:.85rem}
+.lbl{background:rgba(20,32,43,.82);color:#fff;border:0;border-radius:3px;padding:1px 6px;font-size:12px;font-weight:600;box-shadow:none}
+.lbl::before{display:none}
+@media (max-width:760px){body{grid-template-columns:1fr;grid-template-rows:58vh auto}aside{order:2;border-right:0;border-top:1px solid var(--line)}#map{order:1}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="eyebrow">Santa Fe · área central</div>
+  <h1>El centro, en el mapa</h1>
+  <p>Área de estudio del Informe 2026 de Data Encuentro: la zona de estacionamiento medido (SEOM) y los diques 1 y 2 del puerto.</p>
+  <div class="seg" role="group" aria-label="Fondo del mapa">
+    <button id="b-sat" type="button" aria-pressed="true">Satélite</button>
+    <button id="b-calles" type="button" aria-pressed="false">Calles</button>
+  </div>
+  <p class="flag"><strong>Mapa base.</strong> Los puntos son hitos de referencia tomados de OpenStreetMap, no los 216 atractores ni las 83 cocheras del informe. El borde del SEOM sigue las calles límite que nombra el informe; el de la zona puerto es aproximado.</p>
+  <div>
+    <h2>Lo que hay dentro del área</h2>
+    <div class="stats">
+      <div class="stat"><b>4.980</b><span>dársenas en la calle (SEOM)</span></div>
+      <div class="stat"><b>3.464</b><span>módulos en 83 cocheras</span></div>
+      <div class="stat"><b>10.419</b><span>módulos en 964 edificios</span></div>
+      <div class="stat"><b>216</b><span>atractores de viaje</span></div>
+    </div>
+  </div>
+  <div>
+    <h2>Referencias</h2>
+    <div class="leg">
+      <div><span class="sw" style="background:rgba(237,161,0,.25);border:2px solid #eda100"></span>Área SEOM (micro y macrocentro)</div>
+      <div><span class="sw" style="background:rgba(57,135,229,.2);border:2px dashed #3987e5"></span>Zona puerto, diques 1 y 2 (aproximada)</div>
+      <div id="leg-types"></div>
+      <div><span class="sw" style="border:1.5px solid #fff;border-radius:50%;width:14px;margin:0 4px;box-shadow:0 0 0 1px #14202b"></span>Radio de 200 m: tocá un hito para verlo</div>
+    </div>
+  </div>
+  <div>
+    <h2>Cargar los puntos del informe</h2>
+    <div class="drop" id="drop">Arrastrá acá un archivo <strong>.geojson</strong> o un <strong>.csv</strong> con columnas <code>lat</code>, <code>lon</code> y <code>nombre</code> (opcional: <code>tipo</code>). Se dibuja en el mapa sin salir de tu computadora.</div>
+    <p id="status" aria-live="polite"></p>
+  </div>
+  <p style="font-size:.85rem;color:var(--ink2)">El radio de 200 m es el área de influencia que usa el informe para cada atractor. Volver a <a href="index.html">El centro, hora por hora</a>.</p>
+</aside>
+<div id="map" role="application" aria-label="Mapa del área central de Santa Fe"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const map=L.map('map',{zoomControl:true}).setView([-31.6475,-60.7075],15);
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imágenes © Esri, Maxar, Earthstar Geographics'});
+const satLabels=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.8});
+const calles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© colaboradores de OpenStreetMap'});
+const satGroup=L.layerGroup([sat,satLabels]).addTo(map);
+function setBase(s){ if(s){map.removeLayer(calles);satGroup.addTo(map);}else{map.removeLayer(satGroup);calles.addTo(map);}
+  $('b-sat').setAttribute('aria-pressed',s);$('b-calles').setAttribute('aria-pressed',!s); }
+$('b-sat').onclick=()=>setBase(true); $('b-calles').onclick=()=>setBase(false);
+L.control.scale({imperial:false}).addTo(map);
+
+// Área SEOM: Cándido Pujato y Castellanos (N), Av. Alem y 27 de Febrero (E), Entre Ríos (S), Av. Freyre (O).
+// Vértices tomados de la geometría de esas calles en OpenStreetMap.
+const SEOM=[[-31.6316,-60.7144],[-31.63405,-60.70365],[-31.63509,-60.70065],[-31.63602,-60.69624],[-31.63728,-60.6904],[-31.63857,-60.68438],[-31.6390,-60.6830],
+ [-31.64071,-60.68408],[-31.64258,-60.68638],[-31.64433,-60.68869],[-31.64496,-60.69234],[-31.64541,-60.69502],[-31.64636,-60.69905],[-31.64689,-60.70175],
+ [-31.64873,-60.70419],[-31.65079,-60.70507],[-31.65145,-60.70544],[-31.6605,-60.7090],
+ [-31.66018,-60.71091],[-31.65955,-60.71458],[-31.65852,-60.71977],[-31.65801,-60.7223],
+ [-31.65612,-60.72176],[-31.65338,-60.72087],[-31.65084,-60.72014],[-31.64859,-60.71923],[-31.64711,-60.71879],[-31.64456,-60.71806],[-31.6431,-60.71791],[-31.63933,-60.71682],[-31.6358,-60.71578],[-31.63369,-60.71517]];
+const seom=L.polygon(SEOM,{color:'#eda100',weight:3,fillColor:'#eda100',fillOpacity:.12}).addTo(map)
+  .bindTooltip('Área SEOM',{sticky:true,className:'lbl'});
+const PUERTO=[[-31.64689,-60.70175],[-31.64636,-60.69905],[-31.6456,-60.6955],[-31.6466,-60.6938],[-31.6492,-60.6968],[-31.6535,-60.6996],[-31.6542,-60.7032],[-31.65145,-60.70544],[-31.65079,-60.70507],[-31.64873,-60.70419]];
+L.polygon(PUERTO,{color:'#3987e5',weight:2,dashArray:'6 6',fillColor:'#3987e5',fillOpacity:.12}).addTo(map)
+  .bindTooltip('Zona puerto (aproximada)',{sticky:true,className:'lbl'});
+
+const TIPOS={
+ 'Dependencias públicas':'#2a78d6','Salud':'#e34948','Espacios públicos':'#1baf7a','Shoppings':'#e87ba4','Deporte y esparcimiento':'#9085e9','Transporte y comercio':'#eb6834','Educativos':'#eda100','Supermercados':'#0ca30c','Otro':'#ffffff'};
+const HITOS=[
+ ['Casa de Gobierno','Dependencias públicas',-31.65815,-60.71072],
+ ['Legislatura de la Provincia','Dependencias públicas',-31.6568,-60.71572],
+ ['Municipalidad de Santa Fe','Dependencias públicas',-31.64976,-60.71227],
+ ['Hospital J. M. Cullen','Salud',-31.64883,-60.71801],
+ ['Plaza 25 de Mayo','Espacios públicos',-31.65737,-60.71051],
+ ['Plaza San Martín','Espacios públicos',-31.64661,-60.70997],
+ ['Plaza del Soldado Argentino','Espacios públicos',-31.64928,-60.70921],
+ ['Plaza España','Espacios públicos',-31.6423,-60.70244],
+ ['Peatonal San Martín','Espacios públicos',-31.6491,-60.70735],
+ ['Teatro Municipal','Deporte y esparcimiento',-31.65236,-60.70787],
+ ['Casino Santa Fe','Deporte y esparcimiento',-31.64928,-60.7008],
+ ['Shopping La Ribera','Shoppings',-31.65021,-60.70151],
+ ['Puerto Plaza','Shoppings',-31.64678,-60.69717],
+ ['Terminal de Ómnibus','Transporte y comercio',-31.64325,-60.7003],
+ ['Mercado Norte','Transporte y comercio',-31.63608,-60.71093]
+];
+const usados=[...new Set(HITOS.map(h=>h[1]))];
+$('leg-types').outerHTML=usados.map(t=>`<div><span class="dot" style="background:${TIPOS[t]}"></span>${t}</div>`).join('');
+let radio=null;
+function punto(nombre,tipo,lat,lon,grupo,nota){
+  const m=L.circleMarker([lat,lon],{radius:7,color:'#fff',weight:2,fillColor:TIPOS[tipo]||TIPOS.Otro,fillOpacity:1}).addTo(grupo);
+  m.bindPopup(`<div class="pop"><b>${esc(nombre)}</b><span>${esc(tipo||'Sin tipo')}</span><span>${nota}</span></div>`);
+  m.on('click',()=>{ if(radio) map.removeLayer(radio); radio=L.circle([lat,lon],{radius:200,color:'#fff',weight:1.5,fillColor:'#fff',fillOpacity:.15,interactive:false}).addTo(map); });
+  return m;
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hitos=L.layerGroup().addTo(map);
+HITOS.forEach(h=>punto(h[0],h[1],h[2],h[3],hitos,'Hito de referencia · OpenStreetMap'));
+map.fitBounds(seom.getBounds().pad(.04));
+
+// Carga local de la base del informe (GeoJSON de puntos o CSV con lat/lon)
+const cargados=L.layerGroup().addTo(map), drop=$('drop');
+function agregar(filas,origen){
+  let n=0; filas.forEach(f=>{ if(isFinite(f.lat)&&isFinite(f.lon)){ punto(f.nombre||'Sin nombre',f.tipo||'Otro',f.lat,f.lon,cargados,'Cargado desde '+esc(origen)); n++; } });
+  $('status').textContent= n? `Se dibujaron ${n} puntos de ${origen}.` : `No encontré puntos válidos en ${origen}. Revisá que tenga lat y lon.`;
+}
+function leer(file){
+  const r=new FileReader();
+  r.onload=()=>{ try{
+    const txt=r.result;
+    if(/\.(geo)?json$/i.test(file.name)){
+      const g=JSON.parse(txt), fs=g.features||[];
+      agregar(fs.filter(f=>f.geometry&&f.geometry.type==='Point').map(f=>{const p=f.properties||{};return {lat:+f.geometry.coordinates[1],lon:+f.geometry.coordinates[0],nombre:p.nombre||p.name,tipo:p.tipo||p.categoria};}),file.name);
+    } else {
+      const lines=txt.split(/\r?\n/).filter(l=>l.trim()), sep=lines[0].includes(';')?';':',';
+      const head=lines[0].split(sep).map(s=>s.trim().toLowerCase().replace(/^"|"$/g,''));
+      const ix=n=>head.findIndex(h=>n.includes(h));
+      const iLat=ix(['lat','latitud','y']), iLon=ix(['lon','lng','long','longitud','x']), iNom=ix(['nombre','name']), iTip=ix(['tipo','categoria','categoría']);
+      agregar(lines.slice(1).map(l=>{const c=l.split(sep).map(s=>s.trim().replace(/^"|"$/g,''));const num=v=>parseFloat(String(v).replace(',','.'));return {lat:num(c[iLat]),lon:num(c[iLon]),nombre:c[iNom],tipo:c[iTip]};}),file.name);
+    }
+  }catch(e){ $('status').textContent='No pude leer '+file.name+': '+e.message; } };
+  r.readAsText(file);
+}
+['dragenter','dragover'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+document.addEventListener('drop',e=>{ [...(e.dataTransfer?.files||[])].forEach(leer); });
+})();
+</script>
+</body>
+</html>

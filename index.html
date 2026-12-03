@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El centro, hora por hora</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+/* Layout: una columna de lectura ancha; cada sección es una pregunta con un solo gráfico.
+   Vocabulario visual: señal azul de estacionamiento, pintura amarilla de cordón, asfalto frío. */
+:root{
+  --bg:#f3f5f7; --surface:#fcfcfb; --ink:#14202b; --ink2:#465564; --muted:#7a8794;
+  --line:#dde2e7; --axis:#b9c2cb;
+  --sign:#1c5cab; --sign-ink:#ffffff; --curb:#eda100; --curb-soft:rgba(237,161,0,.28);
+  --h0:#e4ebf3; --h1:#b7d3f6; --h2:#6da7ec; --h3:#2a78d6; --h4:#104281;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a;
+  --display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e141a; --surface:#161e27; --ink:#e9eef3; --ink2:#b4bfca; --muted:#8793a0;
+  --line:#26313c; --axis:#3a4753;
+  --sign:#3987e5; --sign-ink:#0e141a; --curb:#fab219; --curb-soft:rgba(250,178,25,.25);
+  --h0:#1c2836; --h1:#184f95; --h2:#2a78d6; --h3:#6da7ec; --h4:#cde2fb;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0e141a; --surface:#161e27; --ink:#e9eef3; --ink2:#b4bfca; --muted:#8793a0;
+  --line:#26313c; --axis:#3a4753;
+  --sign:#3987e5; --sign-ink:#0e141a; --curb:#fab219; --curb-soft:rgba(250,178,25,.25);
+  --h0:#1c2836; --h1:#184f95; --h2:#2a78d6; --h3:#6da7ec; --h4:#cde2fb;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; color-scheme:dark }
+
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-stretch:75%;font-weight:800;font-size:clamp(2.6rem,8vw,5rem);line-height:.95;letter-spacing:-.01em}
+h2{font-stretch:85%;font-weight:700;font-size:clamp(1.5rem,3.6vw,2.1rem);line-height:1.1}
+p{margin:0;max-width:65ch}
+.eyebrow{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+.lede{font-size:1.2rem;color:var(--ink2)}
+.note{font-size:.9rem;color:var(--ink2)}
+.num{font-variant-numeric:tabular-nums}
+
+/* hero */
+.hero{display:flex;flex-direction:column;gap:18px}
+.hero-top{display:flex;gap:16px;align-items:center}
+.esign{flex:none;width:52px;height:52px;border-radius:50%;background:var(--sign);color:var(--sign-ink);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.9rem;box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--sign)}
+.flag{border-left:4px solid var(--curb);padding:10px 14px;background:var(--surface);font-size:.95rem;color:var(--ink2);max-width:70ch}
+.flag strong{color:var(--ink)}
+
+section{display:flex;flex-direction:column;gap:18px}
+.sec-head{display:flex;flex-direction:column;gap:8px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:18px;min-width:0}
+
+/* controles */
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--axis);border-radius:999px;padding:2px}
+.seg button,.chip,.play{font:inherit;font-size:.95rem;color:var(--ink);background:none;border:0;cursor:pointer}
+.seg button{padding:6px 14px;border-radius:999px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--sign);color:var(--sign-ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--axis);border-radius:4px;padding:5px 10px}
+.chip:hover,.seg button:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--curb)}
+.play{border:1px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:600}
+button:focus-visible,input:focus-visible{outline:2px solid var(--curb);outline-offset:2px}
+.sliderrow{display:flex;flex-direction:column;gap:2px}
+input[type=range]{width:100%;accent-color:var(--sign);margin:0}
+.ticks{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);padding:0 4px}
+
+.readout{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:start}
+.clock{font-family:var(--display);font-stretch:70%;font-weight:800;font-size:clamp(3.4rem,11vw,5.6rem);line-height:.9;color:var(--ink)}
+.clock small{font-size:.38em;font-weight:700;margin-left:.1em}
+.clock-day{font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+.story{font-size:1.1rem;min-height:4.6em}
+.now{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.9rem;color:var(--ink2)}
+.tag{border:1px solid var(--axis);border-radius:999px;padding:1px 9px;color:var(--ink);background:var(--bg)}
+@media (max-width:560px){.readout{grid-template-columns:1fr}.story{min-height:6.2em}}
+
+.chart-title{font-family:var(--display);font-weight:700;font-size:1.05rem}
+.chart-sub{font-size:.88rem;color:var(--ink2)}
+.heat{display:grid;grid-template-columns:minmax(92px,150px) repeat(17,minmax(0,1fr));gap:2px;align-items:center}
+.heat .lab{font-size:.9rem;padding-right:8px;line-height:1.15}
+.heat .hh{font-size:.72rem;color:var(--muted);text-align:center}
+.heat .hh.on{color:var(--ink);font-weight:700}
+.cell{height:26px;border-radius:2px;cursor:pointer}
+.cell.on{outline:2px solid var(--ink);outline-offset:-1px}
+.b0{background:var(--h0)}.b1{background:var(--h1)}.b2{background:var(--h2)}.b3{background:var(--h3)}.b4{background:var(--h4)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.82rem;color:var(--ink2)}
+.legend i{display:inline-block;width:16px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+.sync-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.sync-val{font-family:var(--display);font-weight:800;font-size:1.5rem}
+#sync{width:100%;display:block}
+#sync text{font-family:var(--body);fill:var(--muted);font-size:11px}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);font-size:.82rem;padding:5px 9px;border-radius:4px;max-width:240px}
+
+/* permanencia */
+.perm{display:grid;grid-template-columns:minmax(92px,150px) minmax(0,1fr) auto;gap:10px 12px;align-items:center}
+.perm .lab{font-size:.92rem;line-height:1.15}
+.track{position:relative;height:18px;background:repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px 20%);border-right:1px solid var(--line)}
+.range{position:absolute;top:5px;height:8px;border-radius:4px;background:var(--h2)}
+.mean{position:absolute;top:2px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--h4);box-shadow:0 0 0 2px var(--surface)}
+.rot{font-size:.9rem;text-align:right;white-space:nowrap}
+.rot b{font-family:var(--display);font-size:1.15rem}
+.axis5{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted)}
+.formula{font-family:var(--display);font-weight:700;font-size:1.1rem;background:var(--bg);border-radius:4px;padding:10px 14px;align-self:flex-start}
+
+/* suelo */
+.stack{display:flex;gap:2px;height:38px}
+.stack div{border-radius:3px;min-width:0}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.key{display:flex;flex-direction:column;gap:2px;font-size:.92rem;color:var(--ink2)}
+.key b{font-family:var(--display);font-size:1.35rem;color:var(--ink)}
+.key .sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px}
+.pitches{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:5px;max-width:560px}
+.pitch{aspect-ratio:105/68;border-radius:2px;position:relative}
+.pitch::after{content:"";position:absolute;left:50%;top:12%;bottom:12%;border-left:1px solid var(--surface);opacity:.7}
+.modulo{display:flex;gap:14px;align-items:center;font-size:.9rem;color:var(--ink2)}
+.modulo span{flex:none;width:30px;height:60px;border:2px dashed var(--curb);border-radius:2px}
+
+/* costo */
+.cost{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr);gap:8px 12px;align-items:center}
+.cost .lab{font-size:.92rem;line-height:1.2}
+.bar{height:22px;border-radius:0 4px 4px 0;background:var(--s1)}
+.barrow{display:flex;gap:8px;align-items:center}
+.barrow b{font-family:var(--display);white-space:nowrap}
+.grp{grid-column:1/-1;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin-top:6px}
+
+/* registro */
+.dots{display:flex;flex-wrap:wrap;gap:4px}
+.dots i{width:13px;height:13px;border-radius:50%;box-sizing:border-box}
+.d-ok{background:var(--s1)}.d-old{border:1.5px solid var(--muted)}.d-new{background:var(--s2)}
+
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.list{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px;max-width:65ch}
+footer{font-size:.88rem;color:var(--ink2);border-top:1px solid var(--line);padding-top:18px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top"><div class="esign" aria-hidden="true">E</div>
+      <div class="eyebrow">Santa Fe · micro y macrocentro · datos del Informe 2026 de Data Encuentro</div></div>
+    <h1>El centro, hora por hora</h1>
+    <p class="lede">Entre las 17 y las 18 de un día hábil, hasta el 84 % de los destinos del centro están en su momento de mayor actividad al mismo tiempo. Por eso a esa hora no encontrás lugar, aunque a las 15 la misma cuadra estuviera medio vacía.</p>
+    <p class="flag"><strong>Prototipo.</strong> Las cifras citadas salen del informe. Las curvas hora por hora están reconstruidas a partir de los picos que el informe describe y son ilustrativas hasta cargar la base original.</p>
+    <p><a href="mapa.html" style="color:var(--sign);font-weight:600">Ver el área de estudio en el mapa satelital →</a></p>
+  </header>
+
+  <section aria-labelledby="t-reloj">
+    <div class="sec-head">
+      <h2 id="t-reloj">¿Quién atrae gente a cada hora?</h2>
+      <p>El informe relevó 216 atractores de viaje: oficinas públicas, escuelas, clínicas, supermercados, shoppings, clubes y espacios públicos. Cada tipo tiene su propio horario. Mové la hora y mirá cuándo coinciden.</p>
+    </div>
+    <div class="panel">
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Día">
+          <button id="day-habil" type="button" aria-pressed="true">Día hábil</button>
+          <button id="day-sabado" type="button" aria-pressed="false">Sábado</button>
+        </div>
+        <button class="play" id="play" type="button">▶ Reproducir el día</button>
+      </div>
+      <div class="chips" role="group" aria-label="Momentos clave">
+        <button class="chip" type="button" data-d="habil" data-h="12">Hábil, 12 h</button>
+        <button class="chip" type="button" data-d="habil" data-h="18">Hábil, 17 a 18 h</button>
+        <button class="chip" type="button" data-d="habil" data-h="19">Hábil, 19 h</button>
+        <button class="chip" type="button" data-d="sabado" data-h="19">Sábado, 19 h</button>
+      </div>
+      <div class="sliderrow">
+        <input type="range" id="hour" min="7" max="23" step="1" value="18" aria-label="Hora del día">
+        <div class="ticks" aria-hidden="true"><span>7 h</span><span>11 h</span><span>15 h</span><span>19 h</span><span>23 h</span></div>
+      </div>
+
+      <div class="readout">
+        <div><div class="clock-day" id="clock-day">Día hábil</div><div class="clock num" id="clock">18<small>h</small></div></div>
+        <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+          <p class="story" id="story"></p>
+          <div class="now" id="now"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="chart-title">Actividad por tipo de atractor</div>
+        <div class="chart-sub">Cada fila se compara con su propio máximo de la semana. Tocá una columna para ir a esa hora.</div>
+      </div>
+      <div class="heat" id="heat"></div>
+      <div class="legend" aria-label="Escala de actividad">
+        <span><i class="b0"></i>muy baja</span><span><i class="b1"></i>baja</span><span><i class="b2"></i>media</span><span><i class="b3"></i>alta</span><span><i class="b4"></i>pico</span>
+      </div>
+
+      <div class="sync-head">
+        <div><div class="chart-title">Sincronía: cuántos atractores están en alta actividad a la vez</div>
+          <div class="chart-sub">Curva ilustrativa. El recuadro amarillo es el dato publicado.</div></div>
+        <div class="sync-val num" id="sync-val"></div>
+      </div>
+      <svg id="sync" role="img" aria-label="Curva de sincronía a lo largo del día"></svg>
+    </div>
+    <p class="note">El informe identifica tres momentos críticos: el mediodía hábil (oficinas públicas y escuelas), las 19 h de un día hábil (pico general, más disperso en el territorio) y las 19 h del sábado (supermercados, shoppings y deporte).</p>
+  </section>
+
+  <section aria-labelledby="t-perm">
+    <div class="sec-head">
+      <h2 id="t-perm">Un mismo lugar no rinde igual en todas las cuadras</h2>
+      <p>Lo que presiona sobre el estacionamiento no es solo cuánta gente llega, sino cuánto se queda. Frente a un supermercado, una dársena sirve a unos tres autos por hora. Frente a un shopping o una escuela, el mismo lugar queda tomado más de dos horas.</p>
+    </div>
+    <div class="panel">
+      <div><div class="chart-title">Permanencia típica por tipo de atractor</div>
+        <div class="chart-sub">Barra: mínimo a máximo en minutos. Punto: promedio. A la derecha, autos que pasan por un lugar en una hora (60 ÷ promedio).</div></div>
+      <div class="perm" id="perm"></div>
+      <div class="formula">Presión = afluencia × 60 ÷ permanencia</div>
+      <p class="note">Según este índice, los supermercados y los espacios públicos son los que más presionan; los clubes y los shoppings, los que menos. Los valores se muestran tal como figuran en el informe (42 atractores con dato de permanencia).</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-suelo">
+    <div class="sec-head">
+      <h2 id="t-suelo">Cuánto suelo del centro es para autos quietos</h2>
+      <p>Sumando la calle, las cocheras y los edificios, el área central tiene 18.863 lugares de estacionamiento. Son casi 236.000 m²: unas 33 canchas de fútbol.</p>
+    </div>
+    <div class="panel">
+      <div class="stack" id="stack" role="img" aria-label="Superficie de estacionamiento por tipo"></div>
+      <div class="keys" id="keys"></div>
+      <div class="pitches" id="pitches" aria-hidden="true"></div>
+      <div class="modulo"><span aria-hidden="true"></span><div>Un módulo estándar mide 2,50 × 5,00 m: 12,5 m². Cada cancha del gráfico equivale a 7.140 m² (105 × 68 m); la equivalencia es un cálculo propio de este prototipo.</div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-costo">
+    <div class="sec-head">
+      <h2 id="t-costo">Estacionar en la calle sale más caro que una cochera</h2>
+      <p>La tarifa del SEOM es acumulativa: $1.000 la primera hora, $1.500 la segunda y $1.650 cada una de las siguientes. Para quien se queda todo el día, la cuenta mensual supera con holgura la de una cochera privada.</p>
+    </div>
+    <div class="panel">
+      <div class="chart-title">Costo mensual estimado en el informe</div>
+      <div class="cost" id="cost"></div>
+      <p class="note">Empleado: 8 horas de lunes a viernes en horario cortado y 4 horas los sábados. Los alquileres de cochera relevados van de $30.000 a $135.000 por mes. La franquicia de frentista da 3 horas gratis por día.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-reg">
+    <div class="sec-head">
+      <h2 id="t-reg">El municipio no sabe con precisión qué cocheras existen</h2>
+      <p>El listado oficial tenía 147 cocheras habilitadas. Al verificarlas, solo 48 seguían activas. Y aparecieron 35 que funcionan sin habilitación.</p>
+    </div>
+    <div class="panel">
+      <div class="dots" id="dots" role="img" aria-label="147 cocheras del listado municipal: 48 activas y 99 desactualizadas, más 35 sin habilitación"></div>
+      <div class="legend">
+        <span><i class="d-ok" style="border-radius:50%;width:12px"></i>48 activas y habilitadas (2.660 módulos)</span>
+        <span><i class="d-old" style="border-radius:50%;width:12px;box-sizing:border-box"></i>99 del listado que ya no están</span>
+        <span><i class="d-new" style="border-radius:50%;width:12px"></i>35 encontradas sin habilitación (804 módulos)</span>
+      </div>
+      <p class="note">Además hay 10.419 módulos dentro de 964 edificios, cerrados al público. En 794 de esos edificios la cantidad es estimada (un módulo cada tres unidades), no contada.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-lim">
+    <div class="sec-head"><h2 id="t-lim">Qué muestran estos datos y qué no</h2></div>
+    <div class="two">
+      <div class="panel"><div class="chart-title">Sí muestran</div>
+        <ul class="list"><li>En qué horarios cada tipo de destino concentra su actividad.</li><li>Cuándo esos horarios se superponen.</li><li>Cuánta oferta de estacionamiento hay y de qué tipo.</li></ul></div>
+      <div class="panel"><div class="chart-title">No muestran</div>
+        <ul class="list"><li>Cuántas personas ni cuántos autos: Popular Times es una escala relativa de 0 a 100 por lugar.</li><li>En qué medio de transporte llega la gente.</li><li>Ocupación real, demanda efectiva ni déficit de lugares.</li><li>Todo el centro por igual: hay dato horario de 46 de los 216 atractores, con más cobertura en comercios grandes que en salud, educación y oficinas.</li></ul></div>
+    </div>
+    <footer>Fuente: «Estacionamiento en Santa Fe: oferta, atractores de viaje y condiciones para mejorar la gestión en el área central», Informe 2026, Data Encuentro. Diagnóstico preliminar. Prototipo de divulgación no oficial.</footer>
+  </section>
+</div>
+<div id="tip" hidden></div>
+
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+const HOURS = Array.from({length:17},(_,i)=>i+7);
+const g = (h,mu,s,a)=>a*Math.exp(-0.5*Math.pow((h-mu)/s,2));
+const mk = (peaks,win)=>HOURS.map(h=>Math.round(Math.min(100,peaks.reduce((t,p)=>t+g(h,p[0],p[1],p[2]),0))*(win?win(h):1)));
+// Perfiles reconstruidos (ilustrativos) a partir de los picos descritos en el informe.
+const TYPES = [
+ {k:'dep', n:'Dependencias públicas', habil:mk([[10,1.8,100]],h=>h<=13?1:h===14?.35:.06), sabado:mk([[10,1.5,14]])},
+ {k:'edu', n:'Educativos', habil:mk([[8,.8,70],[12,1,100],[17,1,95],[19.5,1.2,40]]), sabado:mk([[10,1.5,22]])},
+ {k:'sal', n:'Salud', habil:mk([[10,2,68],[15.5,1.8,100]],h=>h<=20?1:.3), sabado:mk([[10.5,2,42]])},
+ {k:'sup', n:'Supermercados', habil:mk([[12,1.3,90],[18.5,1.5,100]]), sabado:mk([[12,1.4,95],[19,1.5,100]])},
+ {k:'esp', n:'Espacios públicos', habil:mk([[11,2,42],[18,2.2,100]]), sabado:mk([[11,1.8,55],[18,2.2,100]])},
+ {k:'shop',n:'Shoppings', habil:mk([[13,1.5,42],[18.5,2.5,74]]), sabado:mk([[13,1.5,50],[19,2.2,100]])},
+ {k:'depo',n:'Deporte y esparcimiento', habil:mk([[8,1.2,32],[19.5,1.8,100]]), sabado:mk([[10.5,1.5,58],[17.5,2,84]])}
+];
+const SYNC = {
+ habil:[5,18,30,40,48,55,45,42,52,66,80,82,68,45,25,10,4],
+ sabado:[2,6,15,28,38,44,36,28,32,42,55,68,70,52,32,15,6]
+};
+const LEVEL = v=> v<15?0: v<35?1: v<60?2: v<80?3:4;
+const WORD = ['muy baja','baja','media','alta','pico'];
+const DAYN = {habil:'Día hábil',sabado:'Sábado'};
+function story(d,h){
+  if(d==='habil'){
+    if(h<=9) return 'El centro arranca. Entran las escuelas y abren las oficinas públicas. Todavía hay margen para estacionar.';
+    if(h<=11) return 'La mañana es de trámites. Las dependencias públicas están en su pico; después del mediodía casi dejan de atraer gente.';
+    if(h<=13) return 'Primer momento crítico. Coinciden la salida de las escuelas, las oficinas públicas y la compra del mediodía en los supermercados.';
+    if(h<=15) return 'Baja la administración y sube la salud: clínicas y consultorios tienen su pico entre las 15 y las 16.';
+    if(h===16) return 'Todo empieza a subir junto: vuelven las escuelas, abre el comercio de la tarde y se suma el paseo.';
+    if(h<=18) return 'Máxima sincronía de la semana. Entre el 75 % y el 84 % de los atractores están en alta actividad a la vez.';
+    if(h===19) return 'Segundo momento crítico. El pico es general pero más repartido: supermercados, deporte, paseo y shopping.';
+    if(h<=21) return 'La presión cede. Quedan el deporte, el shopping y las últimas compras.';
+    return 'El centro se vacía. Las mismas dársenas que faltaban a las 18 ahora sobran.';
+  }
+  if(h<=9) return 'Sábado temprano. Oficinas y escuelas casi no pesan; el centro está tranquilo.';
+  if(h<=13) return 'Mañana de compras y deporte. El supermercado tiene su primer pico al mediodía.';
+  if(h<=16) return 'Siesta. La actividad baja en casi todos los destinos.';
+  if(h===17) return 'Sube el paseo: espacios públicos, clubes y shoppings empiezan a llenarse.';
+  if(h<=19) return 'Tercer momento crítico. El fin de semana corre el pico a las 18 y 19 h, con supermercados, shoppings y deporte a la vez.';
+  if(h<=21) return 'El shopping sostiene la noche del sábado; el resto afloja.';
+  return 'Cierra el día. Queda actividad residual.';
+}
+let day='habil', hour=18, timer=null;
+
+function buildHeat(){
+  const el=$('heat'); let html='<div></div>';
+  HOURS.forEach(h=>{ html+=`<div class="hh" data-h="${h}">${h%2?h:''}</div>`; });
+  TYPES.forEach(t=>{
+    html+=`<div class="lab">${t.n}</div>`;
+    HOURS.forEach((h,i)=>{ html+=`<div class="cell" data-t="${t.k}" data-h="${h}"></div>`; });
+  });
+  el.innerHTML=html;
+  el.addEventListener('click',e=>{const c=e.target.closest('[data-h]'); if(c){stop(); hour=+c.dataset.h; render();}});
+  el.addEventListener('pointermove',e=>{
+    const c=e.target.closest('.cell'); if(!c){hideTip();return;}
+    const t=TYPES.find(x=>x.k===c.dataset.t), h=+c.dataset.h, v=t[day][h-7];
+    showTip(e,`${t.n} · ${DAYN[day].toLowerCase()}, ${h} h<br>Actividad ${WORD[LEVEL(v)]} (ilustrativa)`);
+  });
+  el.addEventListener('pointerleave',hideTip);
+}
+function paintHeat(){
+  document.querySelectorAll('#heat .cell').forEach(c=>{
+    const t=TYPES.find(x=>x.k===c.dataset.t), h=+c.dataset.h;
+    c.className='cell b'+LEVEL(t[day][h-7])+(h===hour?' on':'');
+  });
+  document.querySelectorAll('#heat .hh').forEach(c=>c.classList.toggle('on',+c.dataset.h===hour));
+}
+const tip=$('tip');
+function showTip(e,html){ tip.innerHTML=html; tip.hidden=false;
+  const w=tip.offsetWidth, x=Math.min(window.innerWidth-w-8,Math.max(8,e.clientX+12));
+  tip.style.left=x+'px'; tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-12)+'px'; }
+function hideTip(){ tip.hidden=true; }
+
+function drawSync(){
+  const svg=$('sync'), W=svg.clientWidth||600, H=210, m={l:34,r:10,t:26,b:24};
+  const x=h=>m.l+(h-7)/16*(W-m.l-m.r), y=v=>m.t+(1-v/100)*(H-m.t-m.b);
+  const d=SYNC[day]; let s='';
+  [0,25,50,75,100].forEach(v=>{ s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--${v?'line':'axis'})" stroke-width="1"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${v}%</text>`; });
+  HOURS.filter(h=>W>520?h%2===1:(h-7)%4===0).forEach(h=>{ s+=`<text x="${x(h)}" y="${H-6}" text-anchor="middle">${h} h</text>`; });
+  const pts=d.map((v,i)=>`${x(i+7).toFixed(1)},${y(v).toFixed(1)}`);
+  s+=`<path d="M${x(7)},${y(0)} L${pts.join(' L')} L${x(23)},${y(0)} Z" fill="var(--h1)" opacity=".45"/>`;
+  s+=`<path d="M${pts.join(' L')}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>`;
+  if(day==='habil'){
+    s+=`<rect x="${x(17)-4}" y="${y(84)}" width="${x(18)-x(17)+8}" height="${y(75)-y(84)}" fill="var(--curb-soft)" stroke="var(--curb)" stroke-width="1.5" rx="2"/>`;
+    s+=`<text x="${x(17.5)}" y="${y(84)-8}" text-anchor="middle" style="fill:var(--ink);font-weight:600">Informe: 75–84 %</text>`;
+  } else {
+    s+=`<text x="${x(18.5)}" y="${y(70)-12}" text-anchor="middle" style="fill:var(--ink);font-weight:600">Pico: 18 a 19 h</text>`;
+  }
+  s+=`<line x1="${x(hour)}" x2="${x(hour)}" y1="${m.t}" y2="${y(0)}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"/>`;
+  s+=`<circle cx="${x(hour)}" cy="${y(d[hour-7])}" r="5.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>`;
+  s+=`<rect id="sync-hit" x="${m.l}" y="0" width="${W-m.l-m.r}" height="${H}" fill="transparent" style="cursor:pointer"/>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.setAttribute('height',H); svg.innerHTML=s;
+  const hit=$('sync-hit'), at=e=>{const r=svg.getBoundingClientRect(); return Math.max(7,Math.min(23,Math.round(7+(e.clientX-r.left-m.l)/(W-m.l-m.r)*16)));};
+  hit.addEventListener('pointermove',e=>{const h=at(e); showTip(e,`${DAYN[day]}, ${h} h<br>≈ ${d[h-7]} % en alta actividad (ilustrativo)`);});
+  hit.addEventListener('pointerleave',hideTip);
+  hit.addEventListener('click',e=>{stop(); hour=at(e); render();});
+}
+
+function render(){
+  $('hour').value=hour;
+  $('day-habil').setAttribute('aria-pressed',day==='habil'); $('day-sabado').setAttribute('aria-pressed',day==='sabado');
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.d===day&&+c.dataset.h===hour));
+  $('clock-day').textContent=DAYN[day]; $('clock').innerHTML=hour+'<small>h</small>';
+  $('story').textContent=story(day,hour);
+  const hot=TYPES.filter(t=>t[day][hour-7]>=60).sort((a,b)=>b[day][hour-7]-a[day][hour-7]);
+  $('now').innerHTML= hot.length? 'En alta actividad ahora: '+hot.map(t=>`<span class="tag">${t.n}</span>`).join('') : 'Ningún tipo de atractor está en alta actividad.';
+  const v=SYNC[day][hour-7];
+  $('sync-val').textContent = (day==='habil'&&(hour===17||hour===18)) ? '75–84 %' : '≈ '+v+' %';
+  paintHeat(); drawSync();
+}
+function stop(){ if(timer){clearInterval(timer);timer=null;$('play').textContent='▶ Reproducir el día';} }
+$('play').addEventListener('click',()=>{
+  if(timer){stop();return;}
+  $('play').textContent='❚❚ Pausar'; if(hour===23) hour=6;
+  timer=setInterval(()=>{ hour=hour>=23?7:hour+1; render(); if(hour===23) stop(); },1100);
+  hour=hour>=23?7:hour+1; render();
+});
+$('hour').addEventListener('input',e=>{stop(); hour=+e.target.value; render();});
+$('day-habil').addEventListener('click',()=>{day='habil';render();});
+$('day-sabado').addEventListener('click',()=>{day='sabado';render();});
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{stop(); day=c.dataset.d; hour=+c.dataset.h; render();}));
+window.addEventListener('resize',drawSync);
+
+// Permanencia (mín, máx, media en minutos) — tabla del informe
+const PERM=[['Supermercados',10,125,20],['Espacios públicos',12,150,26],['Dependencias públicas',40,240,132],['Educativos',125,180,155],['Shoppings',155,172,164],['Salud',82,172,165],['Deporte y esparcimiento',72,300,300]];
+const fmt=n=>n.toLocaleString('es-AR');
+$('perm').innerHTML=PERM.map(p=>{
+  const r=60/p[3];
+  return `<div class="lab">${p[0]}</div><div class="track" title="${p[1]} a ${p[2]} min, promedio ${p[3]} min"><div class="range" style="left:${p[1]/3}%;width:${(p[2]-p[1])/3}%"></div><div class="mean" style="left:${p[3]/3}%"></div></div><div class="rot num">${p[1]}–${p[2]} min · <b>${r.toLocaleString('es-AR',{maximumFractionDigits:1})}</b> autos/h</div>`;
+}).join('')+`<div></div><div class="axis5"><span>0</span><span>1 h</span><span>2 h</span><span>3 h</span><span>4 h</span><span>5 h</span></div><div></div>`;
+
+// Suelo
+const SOIL=[['En la calle (SEOM)',4980,62250,'--s1',9],['Cocheras colectivas',3464,43300,'--s2',6],['Dentro de edificios',10419,130238,'--s3',18]];
+$('stack').innerHTML=SOIL.map(s=>`<div style="flex:${s[2]};background:var(${s[3]})" title="${s[0]}: ${fmt(s[2])} m²"></div>`).join('');
+$('keys').innerHTML=SOIL.map(s=>`<div class="key"><span><i class="sw" style="background:var(${s[3]})"></i>${s[0]}</span><b class="num">${fmt(s[2])} m²</b><span class="num">${fmt(s[1])} lugares · ≈ ${s[4]} canchas</span></div>`).join('');
+$('pitches').innerHTML=SOIL.map(s=>Array(s[4]).fill(`<div class="pitch" style="background:var(${s[3]})"></div>`).join('')).join('');
+
+// Costo
+const COST=[['g','Empleado de comercio'],['En la calle con SEOM',278000],['Cochera mensual',80000],['g','Residente sin cochera'],['En la calle con SEOM',357600],['Con franquicia de frentista',228900]];
+$('cost').innerHTML=COST.map(c=>c[0]==='g'?`<div class="grp">${c[1]}</div>`:`<div class="lab">${c[0]}</div><div class="barrow"><div class="bar" style="width:${c[1]/357600*78}%"></div><b class="num">$${fmt(c[1])}</b></div>`).join('');
+
+// Registro
+$('dots').innerHTML='<i class="d-ok"></i>'.repeat(48)+'<i class="d-old"></i>'.repeat(99)+'<i class="d-new"></i>'.repeat(35);
+
+buildHeat(); render();
+})();
+</script>
+
+</body>
+</html>
